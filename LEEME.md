@@ -1,7 +1,5 @@
-# Ramces V2.6.2 — Gem Studio
+# Ramces V2.6.3 — Noir Studio
 
-Conserva los PNG, geometría, poses, catálogo y fondo de estudio. Las piedras utilizan aproximaciones de sus facetas convexas, cinco posibles rebotes internos, reflexión Fresnel y absorción dependiente de la trayectoria. 16 vistas 360° por pieza, 900 px por ángulo. WebGL puede requerir suficientes uniformes de fragmentos; si falla conserva el visor 360°.
+Las cuatro fichas premium abren en fotografía. Selecciona Ver en 3D para activar el visor y Fotografía para regresar. Encuadre inicial al 72%, fondo negro con halo superior, luz principal suave y relleno ambiental tenue. Se conservan la geometría, colores, refracción y poses.
 
-Extrae todo el ZIP en la raíz de tu repositorio, conserva .git, realiza Commit y Push. Los recursos de las cuatro joyas están incrustados en index.html.
-
-Es una aproximación óptica, no una simulación de laboratorio ni una certificación de las gemas. Catálogo demostrativo; imágenes externas y mapa requieren conexión.
+Extrae el ZIP en la raíz del repositorio, conserva .git y realiza Commit y Push. Los recursos premium están incorporados en index.html. Catálogo de demostración; fotos externas y mapa requieren conexión.

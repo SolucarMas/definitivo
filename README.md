@@ -1,2 +1,2 @@
-# Ramces V2.6.2 Gem Studio
-Demostración local de joyería.
+# Ramces V2.6.3 Noir Studio
+Demostración de joyería.
