@@ -1,4 +1,6 @@
-# Pruebas V2.6.3
-- Chromium escritorio 1440 × 900, WebGL desactivado: los cuatro productos abren en fotografía; con el botón activan el visor 360°, giran, acercan, restablecen la escala 0.72 y vuelven a la foto. Cierre y reapertura correctos, sin errores JS reportados.
-- Prueba móvil interrumpida por límite de ejecución. WebGL no verificado. El modo 360° conserva los renders transparentes de V2.6.2; el fondo negro se aplica también a ellos. La nueva luz principal y relleno ambiental corresponden al shader WebGL.
-- La transición automática de la ficha se sustituye por fundido al activar el 3D, respetando movimiento reducido.
+# Verificación V2.7
+- 19 referencias de catálogo y 4 fichas con 3D, sin colección ficticia.
+- JavaScript validado con Node.
+- Chromium (contenido HTML local inyectado, recursos externos bloqueados), 1440 y 390 px: búsqueda por zafiro, recuperación de 19 resultados, apertura de fotografía, activación 3D en modo alternativo 360°, restablecer, volver a fotografía, favoritos, asistente de regalos y acceso desde sección 3D: correctos, sin errores JavaScript.
+- WebGL, publicación efectiva en GitHub Pages, carga de fotos externas, mapa y persistencia entre sesiones no verificados.
+- Conserva el anillo azul de V2.6.3; el OBJ experimental posterior no se integró.

@@ -1,2 +1,2 @@
-# Ramces V2.6.3 Noir Studio
-Demostración de joyería.
+# Ramces V2.7 — Catálogo real
+Prototipo independiente. 19 referencias, cuatro modelos reconstruidos, consultas por WhatsApp.

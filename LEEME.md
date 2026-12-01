@@ -1,5 +1,4 @@
-# Ramces V2.6.3 — Noir Studio
+# Ramces V2.7
+Extrae el ZIP y copia su contenido a la raíz del repositorio de GitHub Pages. Conserva .git. El index.html contiene los recursos necesarios para las cuatro joyas 3D; assets/real3d conserva los recursos independientes.
 
-Las cuatro fichas premium abren en fotografía. Selecciona Ver en 3D para activar el visor y Fotografía para regresar. Encuadre inicial al 72%, fondo negro con halo superior, luz principal suave y relleno ambiental tenue. Se conservan la geometría, colores, refracción y poses.
-
-Extrae el ZIP en la raíz del repositorio, conserva .git y realiza Commit y Push. Los recursos premium están incorporados en index.html. Catálogo de demostración; fotos externas y mapa requieren conexión.
+Se eliminó la colección ficticia, sus imágenes, precios y sistemas de compra y administración de prueba. Los favoritos y el asistente se basan en las 19 referencias del catálogo. No hay precios ni stock confirmados. Los modelos 3D son reconstrucciones aproximadas; las fotos externas y el mapa requieren conexión.
