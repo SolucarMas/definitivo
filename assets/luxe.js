@@ -1,0 +1,2 @@
+/* Lazy studio loading; no external libraries or new network providers. */
+(()=>{'use strict';let viewerPromise;window.loadRamcesViewer=()=>{if(window.RamcesRealViewer)return Promise.resolve();if(!viewerPromise)viewerPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='assets/real3d/viewer.js';s.onload=()=>window.RamcesRealViewer?resolve():reject(new Error('Visor no disponible'));s.onerror=()=>reject(new Error('Error al cargar visor'));document.head.append(s)}).catch(e=>{viewerPromise=null;throw e});return viewerPromise};})();
