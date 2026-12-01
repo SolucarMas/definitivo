@@ -1,4 +1,5 @@
-# Ramces V2.7
-Extrae el ZIP y copia su contenido a la raíz del repositorio de GitHub Pages. Conserva .git. El index.html contiene los recursos necesarios para las cuatro joyas 3D; assets/real3d conserva los recursos independientes.
+Ramces V2.9 — Catálogo Premium
 
-Se eliminó la colección ficticia, sus imágenes, precios y sistemas de compra y administración de prueba. Los favoritos y el asistente se basan en las 19 referencias del catálogo. No hay precios ni stock confirmados. Los modelos 3D son reconstrucciones aproximadas; las fotos externas y el mapa requieren conexión.
+Se sustituyen seis imágenes de anillos por los PNG de 1254 x 1254 píxeles retocados con IA aprobados para esta demostración. El anillo floral usa la última versión sin tronco. Los cinco colgantes locales mantienen sus recortes de fotografías originales y ocho referencias mantienen fotos externas. Se conservan los 19 productos, los modelos 3D, los materiales, y las funciones existentes. Las imágenes retocadas son ilustrativas, no fotografías originales exactas. El uso público requiere autorización.
+
+GitHub Desktop: extraer el ZIP, copiar todos los archivos a la carpeta del repositorio conservando .git, commit y push.
