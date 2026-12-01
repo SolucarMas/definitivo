@@ -1,6 +1,7 @@
-# Pruebas V2.3
-- HTML inyectado en Chromium: 1440 y 390 px, 19 productos, filtro oro (8), búsqueda rubies (1), sin desbordamiento horizontal ni errores JS durante las comprobaciones.
-- Acciones de filtro comprobadas mediante eventos DOM programáticos.
-- Fotografías y mapa externos bloqueados durante la prueba; no comprobados en vivo.
-- Los pagos, pedidos y reservas permanecen simulados.
-- Pendiente: publicación efectiva en GitHub Pages y validación de los horarios y permisos con la joyería.
+# Verificación V2.4
+
+- Las 19 referencias originales permanecen; cuatro se asociaron a los PNG y modelos adjuntos.
+- Sintaxis JS validada con Node.
+- Pruebas de las cuatro fichas, apertura automática, giro, zoom, reset, cierre, búsqueda y carga de PNG en Chromium con HTML autocontenido de prueba (1440 × 900 y 390 × 844); sin excepciones JS.
+- El entorno bloquea navegación por file:// y URL de prueba, y WebGL no está disponible. No se verificó renderizado WebGL ni despliegue real en GitHub. La alternativa 360° sí fue verificada.
+- Las cuatro geometrías se convirtieron desde OBJ/MTL y las imágenes 360° se renderizaron desde ellas.
