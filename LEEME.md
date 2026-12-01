@@ -24,3 +24,10 @@ Rediseño integral de la propuesta original de joyería. Proyecto estático, lis
 
 ## Actualización de catálogo
 Diez imágenes retocadas con IA, extraídas de las vistas previas aprobadas, incorporadas como archivos WebP locales. Son representaciones ilustrativas; contrastar los detalles con las fotografías originales antes de publicar comercialmente. Los enlaces a las fichas oficiales se conservan.
+
+## Escaparate interactivo
+- El catálogo real ahora es una fila horizontal con cuatro tarjetas en escritorio, tres en pantallas medianas y dos en móvil. Flechas manuales, desplazamiento táctil y arrastre con ratón.
+- Los filtros y el buscador reinician el carrusel; el indicador de rango y la barra muestran el avance. No hay reproducción automática.
+- Las fichas sin modelo 3D abren una vista rápida con zoom y enlaces oficiales. Las cuatro piezas con 3D conservan su visor.
+- Se respeta la preferencia de movimiento reducido. Los cambios se encuentran en index.html, assets/app.js, assets/atelier.css y assets/atelier.js.
+- Para probar en local, ejecuta `python -m http.server 8000` desde la carpeta y abre http://localhost:8000.
