@@ -1,3 +1,2 @@
-# Ramces V2.6 Studio
-
-Proyecto de demostración para GitHub Pages. Abre index.html. Consulta LEEME.md y PRUEBAS.md.
+# Ramces V2.6.2 Gem Studio
+Demostración local de joyería.

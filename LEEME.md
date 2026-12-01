@@ -1,9 +1,7 @@
-# Ramces V2.6 Studio — alta resolución
+# Ramces V2.6.2 — Gem Studio
 
-Extrae todo el ZIP en la raíz del repositorio, conserva .git, acepta reemplazos y realiza Commit to main / Push origin. El index.html incluye los PNG, mallas, visor, mapa de luz y vistas alternativas de forma autocontenida. Las copias editables se mantienen en assets/real3d.
+Conserva los PNG, geometría, poses, catálogo y fondo de estudio. Las piedras utilizan aproximaciones de sus facetas convexas, cinco posibles rebotes internos, reflexión Fresnel y absorción dependiente de la trayectoria. 16 vistas 360° por pieza, 900 px por ángulo. WebGL puede requerir suficientes uniformes de fragmentos; si falla conserva el visor 360°.
 
-Se parte de los cuatro modelos premium aportados por el usuario y se subdivide cada triángulo metálico en cuatro, usando proyección tangencial suave en aristas con normales compatibles. Se preservan las facetas de las gemas. Se añadieron reflejos del HDR original y tres luces de estudio, Fresnel, tono cinematográfico y una aproximación de refracción. No es trazado de rayos ni una reconstrucción exacta de las joyas a partir de sus fotografías.
+Extrae todo el ZIP en la raíz de tu repositorio, conserva .git, realiza Commit y Push. Los recursos de las cuatro joyas están incrustados en index.html.
 
-Posiciones iniciales independientes: amatista y piedra azul en tres cuartos; doble corazón y corona en orientación frontal elevada. Restablecer (Home o botón) recupera la posición de cada pieza. La vista alternativa tiene 16 perspectivas de 900 × 900. Se conservan el zoom focal, los PNG, el catálogo y las funciones de V2.5.2. El visor WebGL necesita comprobación en un equipo compatible.
-
-Las fotografías externas y el mapa requieren conexión. Catálogo, pedidos, pagos y reservas continúan siendo demostrativos cuando corresponda. Obtener autorización antes de publicar como tienda oficial.
+Es una aproximación óptica, no una simulación de laboratorio ni una certificación de las gemas. Catálogo demostrativo; imágenes externas y mapa requieren conexión.
