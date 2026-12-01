@@ -1,0 +1,16 @@
+{
+  "source": "Rebuilt from premium model and reference photo provided in conversation",
+  "changes": [
+    "Added rolled-loop shoulder pattern on both sides of sapphire bezel",
+    "High-density tube geometry for side curls",
+    "Preserved original sapphire and bezel",
+    "Approximate remodeling from frontal reference"
+  ],
+  "triangle_counts": {
+    "original_gold": 86332,
+    "added_rolls": 144576,
+    "new_gold_total": 230908,
+    "stone": 110,
+    "scene_total": 231018
+  }
+}
