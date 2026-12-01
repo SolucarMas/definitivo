@@ -20,3 +20,7 @@ Rediseño integral de la propuesta original de joyería. Proyecto estático, lis
 - Prototipo no oficial: no cobra dinero ni tiene administración segura ni inventario real. Las reconstrucciones son ilustrativas.
 - Las fotografías oficiales no incluidas en el ZIP siguen dependiendo de las URLs originales; cuando no cargan, se muestra un estado de imagen no disponible. El mapa también necesita conexión.
 - Prueba local de interfaz mediante Chromium con HTML y recursos inyectados: 19 fichas, 8 productos demo, filtro Colgantes (6), búsqueda San Expedito (1), apertura de ficha, alternativa 360°, favoritos y navegación móvil de 390 px sin desbordamiento horizontal. Sin errores JavaScript detectados en esa prueba. Las restricciones de navegación del entorno impidieron probar la carga real desde un servidor y WebGL acelerado. La publicación en GitHub y la carga externa deben comprobarse en el navegador de destino.
+
+
+## Actualización de catálogo
+Diez imágenes retocadas con IA, extraídas de las vistas previas aprobadas, incorporadas como archivos WebP locales. Son representaciones ilustrativas; contrastar los detalles con las fotografías originales antes de publicar comercialmente. Los enlaces a las fichas oficiales se conservan.

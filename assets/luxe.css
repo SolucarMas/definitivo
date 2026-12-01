@@ -9,3 +9,10 @@ html{scroll-padding-top:128px}body{font:15px/1.6 var(--sans);background:var(--pa
 
 /* A calm, intentional fallback for externally hosted photos. */
 .real-image .photo-unavailable{position:relative;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}.real-image .photo-unavailable::before{content:"R";display:grid;place-items:center;width:56px;height:56px;border:1px solid #bca595;border-radius:50%;color:#a48b79;font:31px/1 var(--serif);opacity:.7}.real-image .photo-unavailable[hidden]{display:none!important}
+
+/* Product photo refresh: consistent editorial stage, no external photo dependency for retouched cards. */
+.real-image:has(.catalog-retouched){background:#f0ece7}
+.real-image .catalog-retouched{padding:8%;object-fit:contain;object-position:center;filter:none}
+.real-card[data-category=Colgantes] .real-image .catalog-retouched{padding:19%}
+.real-card[data-name="Colgante Virgen Niña"] .real-image .catalog-retouched{padding:11%}
+.real-card[data-name="Pulsera Turbillon"] .real-image .catalog-retouched{padding:13%}
