@@ -31,3 +31,6 @@ Diez imágenes retocadas con IA, extraídas de las vistas previas aprobadas, inc
 - Las fichas sin modelo 3D abren una vista rápida con zoom y enlaces oficiales. Las cuatro piezas con 3D conservan su visor.
 - Se respeta la preferencia de movimiento reducido. Los cambios se encuentran en index.html, assets/app.js, assets/atelier.css y assets/atelier.js.
 - Para probar en local, ejecuta `python -m http.server 8000` desde la carpeta y abre http://localhost:8000.
+
+## Cuatro fotografías adicionales
+Se incorporan las versiones retocadas aprobadas de Colgante Cara de Cristo, Colgante San Expedito, Anillo floral con circones y Anillo con relieve de Cristo, en WebP local con transparencia. Se mantiene el resto de la versión interactiva. Las fotografías generadas pueden variar respecto de los originales; verificar antes de uso comercial.
