@@ -19,6 +19,46 @@
 @media(max-width:760px){.atelier-carousel{--atelier-gap:10px;--atelier-visible:2}.atelier-toolbar{margin-top:11px}.atelier-arrow{width:41px;height:41px}.atelier-hint{display:none}.atelier-range{font-size:11px}.atelier-bottom{gap:10px}.atelier-swipe{font-size:9px;letter-spacing:0}.atelier-swipe svg{width:16px}#atelierTrack.real-grid{padding-bottom:13px}.atelier-photo-detail .detail-content{padding-top:16px}}
 @media(prefers-reduced-motion:reduce){#atelierTrack.real-grid{scroll-behavior:auto}.atelier-progress span{transition:none}#atelierTrack .real-image::after{display:none}.atelier-zoom img{transition:none}}
 
-.pendant-3d-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 8px;margin:12px 0;border:1px solid #c9b6a7;border-radius:30px;background:#fffaf5;color:#523d32;font:inherit;font-size:12px;cursor:pointer;transition:background .25s,color .25s,transform .25s}.pendant-3d-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5}.pendant-3d-button:hover{background:#392b30;color:white;transform:translateY(-2px)}.pendant-studio{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;padding:20px;align-items:center;animation:pendant-in .45s ease both}.pendant-stage{position:relative;min-width:0;height:clamp(300px,55vh,540px);border-radius:20px;overflow:hidden;background:radial-gradient(ellipse,#fffaf5,#e8ded4)}.pendant-stage model-viewer{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s}.pendant-stage.pendant-loaded model-viewer{opacity:1}.pendant-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12%;pointer-events:none}.pendant-loaded .pendant-poster{display:none}.pendant-stage [role=status]{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;background:#fffaf5e8;border-radius:12px;padding:8px;font-size:12px;pointer-events:none}.pendant-stage [role=status]:empty{display:none}.pendant-copy h2{font:400 clamp(24px,3vw,38px) var(--serif);line-height:1.15;margin:12px 0}.pendant-copy p{margin:12px 0}.pendant-controls{display:flex;gap:8px;flex-wrap:wrap}.pendant-controls button{border:1px solid #c9b6a7;border-radius:20px;padding:8px 12px;background:#fffaf5;cursor:pointer}.pendant-controls button:disabled{opacity:.5;cursor:default}@keyframes pendant-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(max-width:760px){.pendant-studio{grid-template-columns:1fr;padding:12px;gap:12px}.pendant-stage{height:clamp(260px,43vh,420px)}}@media(prefers-reduced-motion:reduce){.pendant-studio{animation:none}.pendant-stage model-viewer,.pendant-3d-button{transition:none}}
+/* Centered photographic catalog, without the retired pendant viewer. */
+#atelierTrack .real-image {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;}
+#atelierTrack .real-image .official-photo {grid-area:1/1;min-width:0;min-height:0;box-sizing:border-box;width:100%;height:100%;object-fit:contain;object-position:50% 50%;}
+#atelierTrack .real-card[data-category="Colgantes"] .real-image .centered-pendant {padding:0;background:transparent;}
+#atelierTrack .real-card[data-category="Anillos"] .real-image .official-photo {padding:8%;background:transparent;}
+#atelierTrack .real-card[data-category="Anillos"] .real-image {background:radial-gradient(ellipse at 50% 38%,#f8f5f0,#ede7df);}
 
-.pendant-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;touch-action:none;cursor:grab;transition:opacity .4s}.pendant-stage canvas:active{cursor:grabbing}.pendant-stage.pendant-loaded canvas{opacity:1}
+/* Collection V2 — a single visual filter row, simpler global navigation. */
+#nav{gap:clamp(24px,4vw,64px)}
+#nav button,#nav a{white-space:nowrap}
+#coleccion-real{padding-top:clamp(25px,3.2vw,45px)}
+#coleccion-real .catalog-heading-clean{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(170px,240px);align-items:center;gap:20px;margin:0 0 18px}
+#coleccion-real .catalog-heading-clean h2{margin:0;font-size:clamp(31px,3.4vw,46px)}
+#coleccion-real .catalog-heading-clean .text-button{white-space:nowrap;font-size:12px;align-self:center}
+#coleccion-real .catalog-heading-clean .real-search{min-width:0;width:100%;box-sizing:border-box;align-self:center}
+#coleccion-real .collection-tools{display:block;margin:0;padding:10px 0 13px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#coleccion-real .catalog-selector{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:0;padding:4px 2px;align-items:stretch}
+#coleccion-real .catalog-selector>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px 9px;min-width:0;border:1px solid transparent;border-radius:13px;color:var(--ink);background:transparent;transition:background .25s,border-color .25s,transform .25s}
+#coleccion-real .catalog-selector>button:hover{background:#f0ebe5;transform:translateY(-2px)}
+#coleccion-real .catalog-selector>button[aria-pressed=true]{background:#eee5dc;border-color:#d3bda9;color:#392c2e}
+#coleccion-real .catalog-selector>button:focus-visible{outline:2px solid #a17b60;outline-offset:2px}
+#coleccion-real .catalog-selector .category-photo{width:clamp(52px,6vw,85px);height:auto;aspect-ratio:1;flex:none;margin:auto;border-color:#e4d9ce}
+#coleccion-real .catalog-selector>button[aria-pressed=true] .category-photo{border-color:#b8997d}
+#coleccion-real .catalog-selector>button>span{font-size:12px;line-height:1.3;margin:0;padding:0;white-space:nowrap;font-weight:500;letter-spacing:0}
+#coleccion-real .catalog-selector .all-collection-icon{display:grid;place-items:center;color:#8f7055}
+#coleccion-real .all-collection-icon svg{width:46%;height:46%}
+.catalog-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+#coleccion-real .atelier-toolbar{margin-top:11px;margin-bottom:2px}
+#coleccion-real .atelier-range{font-size:12px;margin:0;color:#766b62}
+#coleccion-real .atelier-bottom{margin-top:0}
+@media(max-width:760px){
+ #nav.open{gap:6px 22px;justify-content:flex-start}
+ #coleccion-real{padding-top:24px}
+ #coleccion-real .catalog-heading-clean{grid-template-columns:minmax(0,1fr) auto;gap:12px;margin-bottom:12px}
+ #coleccion-real .catalog-heading-clean .real-search{grid-column:1/-1}
+ #coleccion-real .catalog-heading-clean h2{font-size:32px}
+ #coleccion-real .catalog-selector{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:4px 2px 7px;gap:5px;overscroll-behavior-inline:contain}
+ #coleccion-real .catalog-selector>button{flex:0 0 78px;scroll-snap-align:start;padding:6px 2px}
+ #coleccion-real .catalog-selector .category-photo{width:51px}
+ #coleccion-real .catalog-selector>button>span{font-size:11px}
+ #coleccion-real .collection-tools{padding:5px 0 8px}
+}
+@media(prefers-reduced-motion:reduce){#coleccion-real .catalog-selector>button{transition:none;transform:none}}
