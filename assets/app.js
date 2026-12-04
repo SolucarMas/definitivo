@@ -124,34 +124,165 @@ motionQuery.addEventListener?.('change',()=>{if(motionQuery.matches){for(const e
 function revealOfficial(filter,scroll=true){if(filter==='Collares')filter='Colgantes';document.querySelectorAll('.real-card').forEach(el=>{const query=(document.getElementById('realSearch')?.value||'').trim().normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();const text=(el.dataset.name+' '+el.dataset.category+' '+el.dataset.metal).normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();el.hidden=(filter!=='Todas'&&el.dataset.category!==filter&&el.dataset.metal!==filter)||!text.includes(query);if(el.hidden){observer?.unobserve(el);pendingReveal.delete(el);el.classList.remove('reveal-pending')}});document.querySelectorAll('.real-filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.realFilter===filter)));const count=document.querySelectorAll('.real-card:not([hidden])').length;document.getElementById('realResults').textContent=count+' piezas';document.getElementById('realEmpty').hidden=count!==0;document.dispatchEvent(new Event('atelier:filter'));if(scroll)document.querySelector('#coleccion-real').scrollIntoView({behavior:motionQuery.matches?'instant':'smooth',block:'start'})}
 document.querySelectorAll('[data-real-filter]').forEach(b=>b.addEventListener('click',()=>{closeMega();document.querySelector('#nav').classList.remove('open');document.querySelector('#menu').setAttribute('aria-expanded','false');const local=!!b.closest('.catalog-selector');if(!local)document.getElementById('realSearch').value='';revealOfficial(b.dataset.realFilter,!local)}));document.getElementById('realHeroLink').onclick=()=>{document.getElementById('realSearch').value='';revealOfficial('Todas')};document.getElementById('realSearch').addEventListener('input',()=>revealOfficial(document.querySelector('.real-filters [aria-pressed=true]')?.dataset.realFilter||'Todas',false));document.getElementById('realResults').textContent=document.querySelectorAll('.real-card').length+' piezas';
 
-function showRealModel(card,animateFromCard=false){
+let collectionViewerPromise;
+function loadCollectionViewer(){
+ if(window.RamcesTiara)return Promise.resolve(window.RamcesTiara);
+ if(!collectionViewerPromise){
+  collectionViewerPromise=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='assets/models/tiara-viewer.js?v=2';
+   const fail=()=>{
+    script.remove();
+    collectionViewerPromise=null;
+    reject(new Error('No se pudo cargar el visor local'));
+   };
+   script.onload=()=>window.RamcesTiara?resolve(window.RamcesTiara):fail();
+   script.onerror=fail;
+   document.head.append(script);
+  });
+ }
+ return collectionViewerPromise;
+}
+
+function watchDetailPhoto(image,fallback,onUnavailable){
+ const failed=()=>{
+  if(fallback&&image.getAttribute('src')!==fallback){
+   image.src=fallback;
+   return;
+  }
+  image.hidden=true;
+  onUnavailable();
+ };
+ image.addEventListener('error',failed);
+ if(image.complete&&!image.naturalWidth)failed();
+}
+
+function showRealModel(card,animateFromCard=false,startIn3D=false){
  const origin=animateFromCard?productFlightOrigin(card.querySelector('.real-image')):null;
- const id=card.dataset.modelId,name=card.dataset.name,finish=card.querySelector('.real-info small').textContent,official=card.querySelector('.real-image').href,contact=card.querySelector('.real-actions a:last-child').href,photo='assets/real3d/'+id+'.png';
+ const {modelId:id,name,category,modelSrc}=card.dataset;
+ const image=card.querySelector('.real-image img');
+ const finish=card.querySelector('.real-info small').textContent,official=card.querySelector('.real-image').href,contact=card.querySelector('.real-actions a:last-child').href;
+ const photo=modelSrc?(image.dataset.detailSrc||image.currentSrc||image.src):'assets/real3d/'+id+'.png';
+ const glb=modelSrc||(id==='04'?'assets/models/anillo-tiara.glb':null);
+ const photoHint='Selecciona Ver en 3D para explorar la joya.';
+ const photoMarkup=`<img src="${esc(photo)}" alt="Vista de ${esc(name)}" referrerpolicy="no-referrer">`;
  activeProduct=null;
- showModal('Colección / Anillos',`<div class="detail real-model-detail"><div class="detail-visual"><div class="detail-image real3d-stage" id="realModelStage" data-mode="photo"><img src="${esc(photo)}" alt="Vista de ${esc(name)}"></div><div class="real-mode-switch" role="group" aria-label="Tipo de visualización"><button id="realPhotoMode" aria-pressed="true">Fotografía</button><button id="real3DMode" aria-pressed="false">${icon('cube')} Ver en 3D</button></div><div class="visual-controls real-model-controls" id="realModelControls" hidden><button data-real-rotate="-1" aria-label="Girar izquierda">←</button><button data-real-rotate="1" aria-label="Girar derecha">→</button><button data-real-zoom="-1" aria-label="Alejar">−</button><button data-real-zoom="1" aria-label="Acercar">+</button><button id="realModelReset">Restablecer</button><button id="realModelExpand" aria-pressed="false">Ampliar</button></div><p class="visual-help" id="realModelHelp" aria-live="polite">Selecciona Ver en 3D para explorar la joya.</p></div><div class="detail-content"><span class="eyebrow">RAMCE’S / COLECCIÓN</span><h2>${esc(name)}</h2><p>${esc(finish)}</p><p class="real-model-price">Precio y disponibilidad a consultar</p><p>Explora la fotografía o activa el estudio 3D para observar la forma de la joya desde distintos ángulos.</p><a class="button dark" href="${esc(contact)}" target="_blank" rel="noopener">Consultar por WhatsApp</a><a class="button outline" href="${esc(official)}" target="_blank" rel="noopener">Ver ficha oficial ↗</a><div class="notice">Modelo reconstruido a partir de referencias visuales. No representa medidas, materiales, color o acabado exactos confirmados por la tienda.</div></div></div>`,origin);
+ showModal('Colección / '+category,`<div class="detail real-model-detail"><div class="detail-visual"><div class="detail-image real3d-stage" id="realModelStage" data-mode="photo">${photoMarkup}</div><div class="real-mode-switch" role="group" aria-label="Tipo de visualización"><button id="realPhotoMode" aria-pressed="true">Fotografía</button><button id="real3DMode" aria-pressed="false">${icon('cube')} Ver en 3D</button></div><div class="visual-controls real-model-controls" id="realModelControls" hidden><button data-real-rotate="-1" aria-label="Girar izquierda">←</button><button data-real-rotate="1" aria-label="Girar derecha">→</button><button data-real-zoom="-1" aria-label="Alejar">−</button><button data-real-zoom="1" aria-label="Acercar">+</button><button id="realModelReset">Restablecer</button><button id="realModelExpand" aria-pressed="false">Ampliar</button></div><p class="visual-help" id="realModelHelp" aria-live="polite">${photoHint}</p></div><div class="detail-content"><span class="eyebrow">RAMCE’S / COLECCIÓN</span><h2>${esc(name)}</h2><p>${esc(finish)}</p><p class="real-model-price">Precio y disponibilidad a consultar</p><p>Explora la fotografía o activa el estudio 3D para observar la forma de la joya desde distintos ángulos.</p><a class="button dark" href="${esc(contact)}" target="_blank" rel="noopener">Consultar por WhatsApp</a><a class="button outline" href="${esc(official)}" target="_blank" rel="noopener">Ver ficha oficial ↗</a><div class="notice">Modelo reconstruido a partir de referencias visuales. No representa medidas, materiales, color o acabado exactos confirmados por la tienda.</div></div></div>`,origin);
  const el=$('realModelStage'),help=$('realModelHelp'),controls=$('realModelControls'),photoBtn=$('realPhotoMode'),modelBtn=$('real3DMode');
+ function watchPhoto(){
+  watchDetailPhoto(el.querySelector('img'),modelSrc&&image.dataset.detailFallbackSrc,()=>{
+   help.textContent='Fotografía no disponible. Puedes consultar la ficha oficial.';
+  });
+ }
+ watchPhoto();
  let modeEpoch=0;
- async function mode(next){if(el.dataset.mode===next)return;const epoch=++modeEpoch;cancelProductFlight();dispose3D();el.dataset.mode=next;photoBtn.setAttribute('aria-pressed',String(next==='photo'));modelBtn.setAttribute('aria-pressed',String(next==='3d'));controls.hidden=next!=='3d';
- if(next==='photo'){el.removeAttribute('aria-busy');delete el.dataset.renderer;el.removeAttribute('tabindex');el.removeAttribute('aria-label');el.innerHTML=`<img src="${esc(photo)}" alt="Vista de ${esc(name)}">`;help.textContent='Selecciona Ver en 3D para explorar la joya.';return;}
- help.textContent='Preparando estudio 3D…';el.setAttribute('aria-busy','true');try{if(id==='04'){if(!window.RamcesTiara){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='assets/models/tiara-viewer.js?v=1';script.onload=resolve;script.onerror=()=>reject(new Error('No se pudo cargar el visor local'));document.head.append(script)});}if(epoch!==modeEpoch||!el.isConnected||el.dataset.mode!=='3d'||!$('dialog').open)return;const canvas=document.createElement('canvas');canvas.className='tiara-canvas';canvas.tabIndex=0;canvas.setAttribute('aria-label','Modelo interactivo del anillo corona. Arrastra para girar y usa la rueda para acercar.');el.replaceChildren(canvas);const viewer=await window.RamcesTiara.mount(canvas,'assets/models/anillo-tiara.glb');if(epoch!==modeEpoch||!el.isConnected||el.dataset.mode!=='3d'||!$('dialog').open){viewer.dispose();return;}active3D=viewer;help.textContent='Arrastra para girar 360° y usa la rueda o dos dedos para acercar.';}else{await window.loadRamcesViewer();if(epoch!==modeEpoch||!el.isConnected||el.dataset.mode!=='3d'||!$('dialog').open)return;active3D=window.RamcesRealViewer.mount(el,id,help)}}catch(e){if(epoch===modeEpoch&&el.isConnected&&el.dataset.mode==='3d'){el.innerHTML=`<img src="${esc(photo)}" alt="${esc(name)}">`;help.textContent=id==='04'&&String(e.message).includes('WebGL 2')?'Tu navegador no permite WebGL 2. Activa la aceleración gráfica o usa otro navegador.':'No se pudo cargar el visor. Vuelve a Fotografía e inténtalo otra vez.'}}finally{if(epoch===modeEpoch)el.removeAttribute('aria-busy')}
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&el.animate)el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});
+ function changeMode(next){
+  el.dataset.mode=next;
+  photoBtn.setAttribute('aria-pressed',String(next==='photo'));
+  modelBtn.setAttribute('aria-pressed',String(next==='3d'));
+  controls.hidden=next!=='3d';
+ }
+ function restorePhoto(message){
+  changeMode('photo');
+  el.removeAttribute('aria-busy');
+  delete el.dataset.renderer;
+  el.removeAttribute('tabindex');
+  el.removeAttribute('aria-label');
+  el.innerHTML=photoMarkup;
+  help.textContent=message;
+  watchPhoto();
+ }
+ async function mode(next){
+  if(el.dataset.mode===next)return;
+  const epoch=++modeEpoch;
+  const current=()=>epoch===modeEpoch&&el.isConnected&&$('dialog').open;
+  cancelProductFlight();
+  dispose3D();
+  if(next==='photo'){
+   restorePhoto(photoHint);
+   return;
+  }
+  changeMode('3d');
+  controls.hidden=true;
+  help.textContent='Preparando estudio 3D…';
+  el.setAttribute('aria-busy','true');
+  try{
+   if(glb){
+    const loader=await loadCollectionViewer();
+    if(!current())return;
+    const canvas=document.createElement('canvas');
+    canvas.className='tiara-canvas';
+    canvas.tabIndex=0;
+    canvas.setAttribute('aria-label','Modelo 3D de '+name+'. Usa las flechas para girar y las teclas más y menos para acercar o alejar.');
+    el.replaceChildren(canvas);
+    const controller=new AbortController();
+    active3D={dispose:()=>controller.abort()};
+    const viewer=await loader.mount(canvas,glb,{signal:controller.signal});
+    if(!current()||controller.signal.aborted){
+     viewer.dispose();
+     return;
+    }
+    active3D=viewer;
+    help.textContent='Arrastra para girar 360° y usa la rueda o dos dedos para acercar.';
+   }else{
+    await window.loadRamcesViewer();
+    if(!current())return;
+    active3D=window.RamcesRealViewer.mount(el,id,help);
+   }
+   controls.hidden=false;
+  }catch(error){
+   if(!current())return;
+   dispose3D();
+   restorePhoto(String(error.message).includes('WebGL 2')?
+    'El modo 3D requiere WebGL 2. Puedes ver la fotografía.':
+    'No se pudo cargar el modelo 3D. Puedes ver la fotografía o volver a intentarlo.');
+  }finally{
+   if(current())el.removeAttribute('aria-busy');
+  }
+  if(current()&&!motionQuery.matches&&el.animate)el.animate([{opacity:.35},{opacity:1}],{duration:420,easing:'ease-out'});
  }
  if(origin)playStandardProductFlight(origin,el);
  photoBtn.onclick=()=>mode('photo');modelBtn.onclick=()=>mode('3d');controls.querySelectorAll('[data-real-rotate]').forEach(b=>b.onclick=()=>active3D?.rotate(Number(b.dataset.realRotate)));controls.querySelectorAll('[data-real-zoom]').forEach(b=>b.onclick=()=>active3D?.zoom(Number(b.dataset.realZoom)*.15));$('realModelReset').onclick=()=>active3D?.reset();$('realModelExpand').onclick=()=>{const expanded=$('dialog').classList.toggle('studio-expanded');$('realModelExpand').setAttribute('aria-pressed',String(expanded));$('realModelExpand').textContent=expanded?'Reducir':'Ampliar'};
+ if(startIn3D)mode('3d');
 }
 function showRealPhoto(card){
  const image=card.querySelector('.real-image img'),name=card.dataset.name,finish=card.querySelector('.real-info small').textContent,official=card.querySelector('.real-image').href,contact=card.querySelector('.real-actions a:last-child').href;
  const photo=image.dataset.detailSrc||image.currentSrc||image.src,origin=productFlightOrigin(card.querySelector('.real-image'));
  activeProduct=null;
- showModal('Colección / '+card.dataset.category,`<div class="detail atelier-photo-detail"><div class="detail-visual"><button type="button" class="detail-image atelier-zoom" id="atelierZoom" aria-label="Ampliar fotografía" aria-pressed="false"><img src="${esc(photo)}" alt="${esc(name)}"><span class="atelier-zoom-label">＋ Ampliar</span></button><p class="visual-help" id="atelierPhotoHelp">Pulsa la fotografía para acercarte a los detalles.</p></div><div class="detail-content"><span class="eyebrow">RAMCE’S / COLECCIÓN</span><h2>${esc(name)}</h2><p>${esc(finish)}</p><p class="real-model-price">Precio y disponibilidad a consultar</p><p>Descubre los detalles de esta pieza y consulta directamente con la joyería.</p><a class="button dark" href="${esc(contact)}" target="_blank" rel="noopener">Consultar por WhatsApp</a><a class="button outline" href="${esc(official)}" target="_blank" rel="noopener">Ver ficha oficial ↗</a>${image.classList.contains('catalog-retouched')?'<p class="notice">Fotografía retocada de referencia; los detalles deben confirmarse con la joyería.</p>':''}</div></div>`,origin);
+ showModal('Colección / '+card.dataset.category,`<div class="detail atelier-photo-detail"><div class="detail-visual"><button type="button" class="detail-image atelier-zoom" id="atelierZoom" aria-label="Ampliar fotografía" aria-pressed="false"><img src="${esc(photo)}" alt="${esc(name)}" referrerpolicy="no-referrer"><span class="atelier-zoom-label">＋ Ampliar</span></button><p class="visual-help" id="atelierPhotoHelp">Pulsa la fotografía para acercarte a los detalles.</p></div><div class="detail-content"><span class="eyebrow">RAMCE’S / COLECCIÓN</span><h2>${esc(name)}</h2><p>${esc(finish)}</p><p class="real-model-price">Precio y disponibilidad a consultar</p><p>Descubre los detalles de esta pieza y consulta directamente con la joyería.</p><a class="button dark" href="${esc(contact)}" target="_blank" rel="noopener">Consultar por WhatsApp</a><a class="button outline" href="${esc(official)}" target="_blank" rel="noopener">Ver ficha oficial ↗</a>${image.classList.contains('catalog-retouched')?'<p class="notice">Fotografía retocada de referencia; los detalles deben confirmarse con la joyería.</p>':''}</div></div>`,origin);
  const zoom=$('atelierZoom'),pic=zoom.querySelector('img');zoom.onclick=()=>{const on=zoom.classList.toggle('is-zoomed');zoom.setAttribute('aria-pressed',String(on));zoom.setAttribute('aria-label',on?'Alejar fotografía':'Ampliar fotografía');zoom.querySelector('span').textContent=on?'− Alejar':'＋ Ampliar'};
- const failed=()=>{pic.hidden=true;zoom.disabled=true;zoom.querySelector('span').hidden=true;$('atelierPhotoHelp').textContent='Fotografía no disponible. Puedes consultar la ficha oficial.'};pic.addEventListener('error',failed,{once:true});if(pic.complete&&!pic.naturalWidth)failed();
+ const help=$('atelierPhotoHelp');
+ watchDetailPhoto(pic,image.dataset.detailFallbackSrc,()=>{
+  zoom.disabled=true;
+  zoom.querySelector('span').hidden=true;
+  help.textContent='Fotografía no disponible. Puedes consultar la ficha oficial.';
+ });
  if(origin)playStandardProductFlight(origin,zoom);
 }
 document.addEventListener('click',e=>{const link=e.target.closest('.real-card .real-image,.real-card .real-actions a:first-child');if(!link||link.hasAttribute('data-real-model')||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;const card=link.closest('.real-card');if(card.dataset.modelId)return;e.preventDefault();showRealPhoto(card)});
-document.addEventListener('click',e=>{const link=e.target.closest('[data-real-model]');if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const card=link.closest('.real-card');if(!card)return;e.preventDefault();showRealModel(card,true)});
+document.addEventListener('click',e=>{
+ const link=e.target.closest('[data-real-model]');
+ if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ const card=link.closest('.real-card');
+ if(!card)return;
+ e.preventDefault();
+ const startIn3D=Boolean(card.dataset.modelSrc&&link.closest('.real-actions'));
+ showRealModel(card,!startIn3D,startIn3D);
+});
 
-function markPhoto(el){if(!el.classList.contains('official-photo'))return;const fallback=el.nextElementSibling;if(!fallback?.classList.contains('photo-unavailable'))return;const failed=el.complete&&el.naturalWidth===0;el.hidden=failed;fallback.hidden=!failed;}
+function markPhoto(el){
+ if(!el.classList.contains('official-photo'))return;
+ const placeholder=el.nextElementSibling;
+ if(!placeholder?.classList.contains('photo-unavailable'))return;
+ const failed=el.complete&&el.naturalWidth===0;
+ const fallback=el.dataset.fallbackSrc;
+ if(failed&&fallback&&el.getAttribute('src')!==fallback){
+  el.src=fallback;
+  return;
+ }
+ el.hidden=failed;
+ placeholder.hidden=!failed;
+}
 document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement)markPhoto(e.target)},true);document.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement)markPhoto(e.target)},true);document.querySelectorAll('.official-photo').forEach(markPhoto);
 let ticking=false;function scrollEffects(){if(ticking)return;ticking=true;requestAnimationFrame(()=>{let h=document.querySelector('.header');h.classList.toggle('compact',scrollY>125);if(motionOK&&innerWidth>760){for(let el of document.querySelectorAll('.hero-art,.feature-art,.editorial-art')){let r=el.getBoundingClientRect();if(r.bottom>=0&&r.top<=innerHeight){let offset=Math.max(-20,Math.min(20,(innerHeight/2-r.top-r.height/2)*.035));el.style.setProperty('--parallax',offset+'px')}}}ticking=false})}addEventListener('scroll',scrollEffects,{passive:true});addEventListener('resize',scrollEffects,{passive:true});scrollEffects();
 if($('sort'))$('sort').onchange=e=>{sort=e.target.value;render()};$('menu').onclick=()=>{let state=$('nav').classList.toggle('open');if(!state)closeMega();$('menu').setAttribute('aria-expanded',String(state))};if($('demoSearch'))$('demoSearch').onclick=search;$('searchOpen').onclick=()=>{document.getElementById('realSearch').value='';revealOfficial('Todas',false);document.getElementById('realSearch').scrollIntoView({block:'center',behavior:motionQuery.matches?'instant':'smooth'});document.getElementById('realSearch').focus({preventScroll:true})};if($('bagOpen'))$('bagOpen').onclick=()=>openDrawer('bag');$('closeDialog').onclick=closeModal;$('closeDrawer').onclick=()=>$('drawer').close();$('dialog').addEventListener('close',()=>{if(!$('dialog').open){cancelProductFlight();dispose3D()}});$('studioOpen').onclick=()=>{const card=document.querySelector('.real-card[data-model-id="01"]');if(card){showRealModel(card);$('real3DMode')?.click()}else showProduct('R005',true)};if($('adminOpen'))$('adminOpen').onclick=admin;$('demoInfo').onclick=()=>showModal('Acerca de esta demostración','<div class="message-content"><h2>Ramce’s V3 · Atelier</h2><p>Prototipo independiente para evaluación privada. Los productos, precios, tallas, stock y modelos son ilustrativos. No es la tienda oficial ni admite compras reales.</p><p>El diseño y las geometrías son originales. Antes de publicar una tienda comercial, se deben confirmar los derechos sobre marca, fotografías y catálogo, e integrar sistemas de pago, seguridad, gestión y despacho.</p></div>');
