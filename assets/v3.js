@@ -183,7 +183,7 @@ if(fine.matches)$$('.magnetic').forEach(b=>{
   b.addEventListener('pointerleave',()=>{b.style.translate=''});
 });
 
-/* ---------- Real wishlist (works with the 19 catalog pieces) ---------- */
+/* ---------- Catalog wishlist ---------- */
 const WKEY='ramces-v3-wishlist';
 const slug=s=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 let wish=[];try{wish=JSON.parse(localStorage.getItem(WKEY))||[]}catch{}if(!Array.isArray(wish))wish=[];
@@ -204,12 +204,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-wish]');if
 syncWish(false);
 
 function openCard(card){const trigger=card.querySelector('[data-real-model]')||card.querySelector('.real-image');trigger?.click()}
+function cardThumbnail(photo){
+  return photo?`<img src="${esc(photo)}" alt="" loading="lazy">`:'';
+}
 function renderWish(){
   const body=$('#drawerBody');$('#drawerTitle').textContent='Tus favoritos';
   const list=wish.map(id=>cards.find(c=>c.dataset.wishId===id)).filter(Boolean).map(cardInfo);
   if(!list.length){body.innerHTML=`<div class="wish-empty">${icon('heart')}<h3>Aún no hay favoritos</h3><p>Toca el corazón de cualquier joya para guardarla aquí y consultarlas todas juntas.</p><button class="button dark" data-close-drawer>Explorar la colección</button></div>`;return}
   const msg='Hola, me interesan estas piezas de Ramce’s:\n'+list.map(p=>`• ${p.name}${p.url?' — '+p.url:''}`).join('\n');
-  body.innerHTML=list.map((p,i)=>`<div class="wish-item" style="animation-delay:${i*50}ms"><img src="${esc(p.img)}" alt="" loading="lazy"><div><small>${esc(p.meta)}</small><b>${esc(p.name)}</b><button type="button" class="wish-open" data-open-card="${esc(p.id)}">Ver pieza</button></div><button type="button" class="wish-remove" data-wish="${esc(p.id)}" aria-label="Quitar ${esc(p.name)}">${icon('close')}</button></div>`).join('')+
+  body.innerHTML=list.map((p,i)=>`<div class="wish-item${p.img?'':' wish-item-text'}" style="animation-delay:${i*50}ms">${cardThumbnail(p.img)}<div><small>${esc(p.meta)}</small><b>${esc(p.name)}</b><button type="button" class="wish-open" data-open-card="${esc(p.id)}">Ver pieza</button></div><button type="button" class="wish-remove" data-wish="${esc(p.id)}" aria-label="Quitar ${esc(p.name)}">${icon('close')}</button></div>`).join('')+
    `<div class="wish-cta"><a class="button dark" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${icon('message')} Consultar ${list.length===1?'esta pieza':'las '+list.length+' piezas'} por WhatsApp</a><button class="button outline" data-close-drawer>Seguir explorando</button></div><p class="muted">Tu selección se guarda solo en este navegador.</p>`;
 }
 const favBtn=$('#favoriteOpen');
@@ -241,7 +244,7 @@ function giftFinder(){
     const list=cards.map(cardInfo).filter(p=>(cat==='all'||p.category===cat)&&(metal==='all'||p.metal===metal))
       .map(p=>({p,score:occ.words.reduce((s,w)=>s+(norm(p.name).includes(w)?2:0),0)+(p.card.dataset.modelId?1:0)}))
       .sort((a,b)=>b.score-a.score).slice(0,6);
-    $('#giftResults').innerHTML=list.length?`<div class="gift-results">${list.map(({p},i)=>`<button type="button" class="gift-card" data-open-card="${esc(p.id)}" style="animation-delay:${i*60}ms"><img src="${esc(p.img)}" alt="" loading="lazy"><span><small>${esc(p.meta)}</small><b>${esc(p.name)}</b></span></button>`).join('')}</div>`:'<p class="notice">No hay piezas con esa combinación. Prueba con otro tipo o metal.</p>'};
+    $('#giftResults').innerHTML=list.length?`<div class="gift-results">${list.map(({p},i)=>`<button type="button" class="gift-card" data-open-card="${esc(p.id)}" style="animation-delay:${i*60}ms">${cardThumbnail(p.img)}<span><small>${esc(p.meta)}</small><b>${esc(p.name)}</b></span></button>`).join('')}</div>`:'<p class="notice">No hay piezas con esa combinación. Prueba con otro tipo o metal.</p>'};
   form.addEventListener('change',update);update();
 }
 ['giftOpen','footerGift','megaGift'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=()=>{mega&&(mega.hidden=true);giftFinder()}});

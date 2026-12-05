@@ -130,7 +130,7 @@ function loadCollectionViewer(){
  if(!collectionViewerPromise){
   collectionViewerPromise=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src='assets/models/tiara-viewer.js?v=2';
+   script.src='assets/models/tiara-viewer.js?v=3';
    const fail=()=>{
     script.remove();
     collectionViewerPromise=null;
@@ -167,8 +167,9 @@ function showRealModel(card,animateFromCard=false,startIn3D=false){
  const photoHint='Selecciona Ver en 3D para explorar la joya.';
  const photoMarkup=`<img src="${esc(photo)}" alt="Vista de ${esc(name)}" referrerpolicy="no-referrer">`;
  activeProduct=null;
- showModal('Colección / '+category,`<div class="detail real-model-detail"><div class="detail-visual"><div class="detail-image real3d-stage" id="realModelStage" data-mode="photo">${photoMarkup}</div><div class="real-mode-switch" role="group" aria-label="Tipo de visualización"><button id="realPhotoMode" aria-pressed="true">Fotografía</button><button id="real3DMode" aria-pressed="false">${icon('cube')} Ver en 3D</button></div><div class="visual-controls real-model-controls" id="realModelControls" hidden><button data-real-rotate="-1" aria-label="Girar izquierda">←</button><button data-real-rotate="1" aria-label="Girar derecha">→</button><button data-real-zoom="-1" aria-label="Alejar">−</button><button data-real-zoom="1" aria-label="Acercar">+</button><button id="realModelReset">Restablecer</button><button id="realModelExpand" aria-pressed="false">Ampliar</button></div><p class="visual-help" id="realModelHelp" aria-live="polite">${photoHint}</p></div><div class="detail-content"><span class="eyebrow">RAMCE’S / COLECCIÓN</span><h2>${esc(name)}</h2><p>${esc(finish)}</p><p class="real-model-price">Precio y disponibilidad a consultar</p><p>Explora la fotografía o activa el estudio 3D para observar la forma de la joya desde distintos ángulos.</p><a class="button dark" href="${esc(contact)}" target="_blank" rel="noopener">Consultar por WhatsApp</a><a class="button outline" href="${esc(official)}" target="_blank" rel="noopener">Ver ficha oficial ↗</a><div class="notice">Modelo reconstruido a partir de referencias visuales. No representa medidas, materiales, color o acabado exactos confirmados por la tienda.</div></div></div>`,origin);
+ showModal('Colección / '+category,`<div class="detail real-model-detail"><div class="detail-visual"><div class="detail-image real3d-stage" id="realModelStage" data-mode="photo" data-model-id="${esc(id)}">${photoMarkup}</div><div class="real-mode-switch" role="group" aria-label="Tipo de visualización"><button id="realPhotoMode" aria-pressed="true">Fotografía</button><button id="real3DMode" aria-pressed="false">${icon('cube')} Ver en 3D</button></div><div class="visual-controls real-model-controls" id="realModelControls" hidden><button data-real-rotate="-1" aria-label="Girar izquierda">←</button><button data-real-rotate="1" aria-label="Girar derecha">→</button><button data-real-zoom="-1" aria-label="Alejar">−</button><button data-real-zoom="1" aria-label="Acercar">+</button><button id="realModelReset">Restablecer</button><button id="realModelExpand" aria-pressed="false">Ampliar</button>${glb?'<button id="realModelHighDetail" aria-pressed="false" hidden>Alta definición</button>':''}</div><p class="visual-help" id="realModelHelp" aria-live="polite">${photoHint}</p></div><div class="detail-content"><span class="eyebrow">RAMCE’S / COLECCIÓN</span><h2>${esc(name)}</h2><p>${esc(finish)}</p><p class="real-model-price">Precio y disponibilidad a consultar</p><p>Explora la fotografía o activa el estudio 3D para observar la forma de la joya desde distintos ángulos.</p><a class="button dark" href="${esc(contact)}" target="_blank" rel="noopener">Consultar por WhatsApp</a><a class="button outline" href="${esc(official)}" target="_blank" rel="noopener">Ver ficha oficial ↗</a><div class="notice">Modelo reconstruido a partir de referencias visuales. No representa medidas, materiales, color o acabado exactos confirmados por la tienda.</div></div></div>`,origin);
  const el=$('realModelStage'),help=$('realModelHelp'),controls=$('realModelControls'),photoBtn=$('realPhotoMode'),modelBtn=$('real3DMode');
+ const detailBtn=$('realModelHighDetail');
  function watchPhoto(){
   watchDetailPhoto(el.querySelector('img'),modelSrc&&image.dataset.detailFallbackSrc,()=>{
    help.textContent='Fotografía no disponible. Puedes consultar la ficha oficial.';
@@ -217,13 +218,40 @@ function showRealModel(card,animateFromCard=false,startIn3D=false){
     el.replaceChildren(canvas);
     const controller=new AbortController();
     active3D={dispose:()=>controller.abort()};
-    const viewer=await loader.mount(canvas,glb,{signal:controller.signal});
+    const viewer=await loader.mount(canvas,glb,{
+     signal:controller.signal,highDetail:true,initialScale:id==='anillo-36'?.9:1
+    });
     if(!current()||controller.signal.aborted){
      viewer.dispose();
      return;
     }
     active3D=viewer;
-    help.textContent='Arrastra para girar 360° y usa la rueda o dos dedos para acercar.';
+    const instructions='Arrastra para girar 360° y usa la rueda o dos dedos para acercar.';
+    help.textContent=instructions;
+    detailBtn.hidden=!viewer.setHighDetail;
+    detailBtn.disabled=false;
+    detailBtn.setAttribute('aria-pressed','false');
+    if(viewer.setHighDetail){
+     async function updateDetail(){
+      const on=detailBtn.getAttribute('aria-pressed')!=='true';
+      detailBtn.disabled=true;
+      if(on)help.textContent='Preparando la malla de alta definición…';
+      try{
+       await viewer.setHighDetail(on);
+       if(!current())return;
+       detailBtn.setAttribute('aria-pressed',String(on));
+       help.textContent=instructions;
+      }catch{
+       if(current())help.textContent='La malla de alta definición no está disponible. Puedes seguir explorando el modelo.';
+      }finally{
+       if(current())detailBtn.disabled=false;
+      }
+     }
+     detailBtn.onclick=updateDetail;
+     const desktop=matchMedia('(pointer: fine)').matches;
+     const enoughMemory=(navigator.deviceMemory??8)>=6&&(navigator.hardwareConcurrency??8)>=6;
+     if(desktop&&enoughMemory&&!navigator.connection?.saveData)updateDetail();
+    }
    }else{
     await window.loadRamcesViewer();
     if(!current())return;
@@ -259,7 +287,7 @@ function showRealPhoto(card){
  });
  if(origin)playStandardProductFlight(origin,zoom);
 }
-document.addEventListener('click',e=>{const link=e.target.closest('.real-card .real-image,.real-card .real-actions a:first-child');if(!link||link.hasAttribute('data-real-model')||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;const card=link.closest('.real-card');if(card.dataset.modelId)return;e.preventDefault();showRealPhoto(card)});
+document.addEventListener('click',e=>{const link=e.target.closest('.real-card .real-image,.real-card .real-actions a:first-child');if(!link||link.hasAttribute('data-real-model')||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;const card=link.closest('.real-card');if(card.dataset.modelId||card.hasAttribute('data-official-only'))return;e.preventDefault();showRealPhoto(card)});
 document.addEventListener('click',e=>{
  const link=e.target.closest('[data-real-model]');
  if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;

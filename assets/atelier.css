@@ -25,6 +25,9 @@
 #atelierTrack .real-card[data-category="Colgantes"] .real-image .centered-pendant {padding:0;background:transparent;}
 #atelierTrack .real-card[data-category="Anillos"] .real-image .official-photo {padding:8%;background:transparent;}
 #atelierTrack .real-card[data-category="Anillos"] .real-image {background:radial-gradient(ellipse at 50% 38%,#f8f5f0,#ede7df);}
+#atelierTrack .real-card[data-official-only] .real-image {cursor:pointer;}
+#atelierTrack .real-card[data-model-id="anillo-36"] .real-image .official-photo,
+.real-model-detail .real3d-stage[data-model-id="anillo-36"][data-mode="photo"] img {padding:14%;}
 
 /* Collection V2 — a single visual filter row, simpler global navigation. */
 #nav{gap:clamp(24px,4vw,64px)}

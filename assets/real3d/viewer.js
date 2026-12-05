@@ -8,10 +8,33 @@ function bytes(s){const a=atob(s),b=new Uint8Array(a.length);for(let i=0;i<a.len
 const vs=`attribute vec3 p,n;attribute vec4 surf;uniform mat4 rot;uniform float scale,aspect;varying vec3 N;varying vec3 Pworld;varying vec4 S;void main(){S=surf;vec4 v=rot*vec4(p,1.);N=mat3(rot)*n;Pworld=v.xyz;gl_Position=vec4(v.x*scale/aspect,v.y*scale,v.z*.30,1.);}`;
 const fs=`precision highp float;varying vec3 N;varying vec3 Pworld;varying vec4 S;uniform float metal,ior;uniform vec3 materialColor;uniform sampler2D studioMap;uniform vec4 planes[112];uniform int planeCount;uniform float diameter;
 const float PI=3.14159265359;
-vec3 lightEnv(vec3 d){d=normalize(d);vec2 uv=vec2(fract(atan(d.x,d.z)/(2.*PI)+.5),acos(clamp(d.y,-1.,1.))/PI);vec3 e=max(texture2D(studioMap,uv).rgb*8.-.13,0.)*.28+.10;float key=max(0.,dot(d,normalize(vec3(-.32,.65,-.69))));e+=vec3(2.1*pow(key,16.)+.7*pow(key,68.));return e;}
+// A broad white sweep and a cooler fill create readable highlights without flattening the metal.
+vec3 lightEnv(vec3 d){
+ d=normalize(d);
+ vec2 uv=vec2(fract(atan(d.x,d.z)/(2.*PI)+.5),acos(clamp(d.y,-1.,1.))/PI);
+ vec3 studio=texture2D(studioMap,uv).rgb;
+ vec3 e=studio*studio*2.65+vec3(.15,.153,.16);
+ float key=max(0.,dot(d,normalize(vec3(-.40,.55,-.73))));
+ float fill=max(0.,dot(d,normalize(vec3(.63,.32,.69))));
+ float bounce=max(0.,dot(d,normalize(vec3(.08,-.84,-.54))));
+ e+=vec3(1.,.965,.91)*(1.6*pow(key,10.)+.9*pow(key,54.));
+ e+=vec3(.79,.87,1.)*.82*pow(fill,8.);
+ e+=vec3(.98,.94,.87)*.25*pow(bounce,4.);
+ return e;
+}
+vec3 conductor(vec3 base,float facing){
+ float grazing=pow(1.-facing,5.);
+ return mix(base,vec3(1.),grazing);
+}
 vec3 tone(vec3 c){return pow(clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.),vec3(1./2.2));}
 void main(){vec3 n=normalize(N),v=vec3(0.,0.,-1.);if(dot(n,v)<0.)n=-n;float ct=clamp(dot(n,v),0.,1.),f=pow(1.-ct,5.);vec3 r=reflect(-v,n),L=lightEnv(r);vec3 col;
-if(metal>.5){vec3 base=materialColor.r>.8?vec3(1.,.68,.27):vec3(.94,.95,.97);vec3 F=base+(1.-base)*(.22*f);col=F*(L*.92+.055);}
+if(metal>.5){
+ // Sample either side of the central reflection for the slight roughness of polished jewelry.
+ vec3 tangent=normalize(cross(r,abs(r.y)>.95 ? vec3(1.,0.,0.) : vec3(0.,1.,0.)));
+ vec3 polish=L*.64+(lightEnv(r+.10*tangent)+lightEnv(r-.10*tangent))*.18;
+ vec3 base=materialColor.r>.8?vec3(1.,.70,.33):vec3(.94,.955,.98);
+ col=conductor(base,ct)*polish;
+}
 else{
  float f0=pow((ior-1.)/(ior+1.),2.);float fr=f0+(1.-f0)*f;
  vec3 tint=materialColor;float mx=max(tint.r,max(tint.g,tint.b)),mn=min(tint.r,min(tint.g,tint.b));float strength=clamp(((mx-mn)/max(mx,.001)-.10)/.55,0.,1.);
@@ -25,7 +48,9 @@ else{
   if(kk>0.){float reflectance=f0+(1.-f0)*pow(1.-co,5.);vec3 exitRay=ior*d+(sqrt(kk)-ior*co)*face;body+=lightEnv(exitRay)*exp(-dist*absorb)*energy*(1.-reflectance);energy*=reflectance;}
   d=d-2.*co*face;point+=d*diameter*.001;if(energy<.008)break;
  }
- body=body*.85+hue*(.022+.045*(1.-strength));col=body*(1.-fr)+min(L,vec3(2.8))*fr*(.32+.20*(1.-strength));
+ // Keep the stone colored in shadow and let narrow, untinted reflections trace its facets.
+ body=body*.88+hue*(.025+.043*(1.-strength));
+ col=body*(1.-fr)+min(L,vec3(3.1))*fr*(.53+.18*(1.-strength));
 }
 gl_FragColor=vec4(tone(col),1.);}`;
 function createGL(canvas,gl,groups,state){const shaders=[];function compile(type,src){const s=gl.createShader(type);shaders.push(s);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}const program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vs));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);const pos=gl.getAttribLocation(program,'p'),normal=gl.getAttribLocation(program,'n'),surface=gl.getAttribLocation(program,'surf');const uniforms=Object.fromEntries(['rot','scale','aspect','metal','ior','materialColor','studioMap','planeCount','diameter','planes[0]'].map(k=>[k,gl.getUniformLocation(program,k)]));const studioTexture=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,studioTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,envImage);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.uniform1i(uniforms.studioMap,0);const buffers=[];function buf(target,data){const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(target,b);gl.bufferData(target,data,gl.STATIC_DRAW);return b}const batches=groups.map(g=>{const idx=new Uint16Array(bytes(g.i));return {p:buf(gl.ARRAY_BUFFER,new Float32Array(bytes(g.p))),n:buf(gl.ARRAY_BUFFER,new Int16Array(bytes(g.n))),s:buf(gl.ARRAY_BUFFER,new Uint8Array(bytes(g.s))),i:buf(gl.ELEMENT_ARRAY_BUFFER,idx),count:idx.length,ior:g.ior,metal:g.metal,color:g.color,planes:g.planes||[],diam:g.diam||1}});gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(normal);if(surface>=0)gl.enableVertexAttribArray(surface);
